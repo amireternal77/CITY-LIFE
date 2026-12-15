@@ -70,6 +70,7 @@ h2{font-size:19px;margin:0}
 #modalwrap{z-index:5}
 #start{z-index:4}
 
+</style>
 </head>
 <body>
 
@@ -263,9 +264,11 @@ function setupControls(){
  window.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')interact();if(e.key==='Shift')running=true;if(e.key==='c'||e.key==='C')$('#cameraBtn').click();if(e.key==='w'||e.key==='ArrowUp')move.y=-1;if(e.key==='s'||e.key==='ArrowDown')move.y=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1});
  window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false;if(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))move={x:0,y:0}});
 }
-window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},700)});
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},700)});
-document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');gender=b.dataset.gender});
+window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},900)});
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));
+ b.classList.add('selected');gender=b.dataset.gender
+});
 $('#startBtn').onclick=async()=>{
  try{
   if(screen.orientation && screen.orientation.lock){await screen.orientation.lock('landscape').catch(()=>{});}
