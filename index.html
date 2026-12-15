@@ -57,9 +57,24 @@ h2{font-size:19px;margin:0}
 .startbtn{width:100%;padding:13px;border:0;border-radius:13px;background:linear-gradient(90deg,#f6bd5d,#e89532);font:800 15px Vazirmatn;color:#211708}
 #mobilehelp{font-size:11px;color:#9eb0c0;margin-top:12px}
 @media(min-width:800px){#joystick{width:140px;height:140px}#stick{left:42px;top:42px}#actions{right:185px;flex-direction:row}}
-</style>
+
+#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#203d53,#08111d 70%);text-align:center;padding:24px}
+.loader-card{width:min(360px,90%);padding:26px}
+.spinner{width:42px;height:42px;border:4px solid #ffffff30;border-top-color:#ffc65c;border-radius:50%;margin:18px auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#orientationNotice{display:none;position:fixed;inset:0;z-index:30;background:#07111df5;align-items:center;justify-content:center;text-align:center;padding:25px}
+#orientationNotice .panel{padding:24px;max-width:330px}
+@media (orientation:portrait){#orientationNotice{display:flex}}
+#game canvas{position:absolute;inset:0}
+#hud{z-index:2}
+#modalwrap{z-index:5}
+#start{z-index:4}
+
 </head>
 <body>
+
+<div id="loading"><div class="loader-card panel"><div class="logo">CITY LIFE</div><div class="spinner"></div><div>در حال آماده‌سازی شهر...</div><div class="sub">لطفاً چند لحظه صبر کن</div></div></div>
+<div id="orientationNotice"><div class="panel"><div style="font-size:42px">📱↻</div><h2>گوشی را افقی کن</h2><p class="sub">برای تجربه بهتر CITY LIFE، صفحه را در حالت افقی نگه دار.</p></div></div>
 <div id="game"></div>
 <div id="hud">
  <div id="topbar">
@@ -118,12 +133,17 @@ function box(parent,x,y,z,w,h,d,material){let m=new THREE.Mesh(new THREE.BoxGeom
 function cylinder(parent,x,y,z,r,h,material){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;return m}
 function makeTextSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#102235';ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffd27a';ctx.font='bold 54px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);let t=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(4,1,1);return s}
 function init(){
+ if(!document.createElement('canvas').getContext('webgl2') && !document.createElement('canvas').getContext('webgl')){
+  throw new Error('WebGL is not supported on this device');
+ }
  scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc8e4);scene.fog=new THREE.Fog(0x9cc8e4,28,95);
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('#game').appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xd9edff,0x59634a,2));
  const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
- buildWorld();makePlayer();window.addEventListener('resize',resize);animate();
+ buildWorld();makePlayer();
+ camera.position.set(0,4.1, -3.8);camera.lookAt(0,1.1,3);
+ window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));animate();
 }
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 function buildWorld(){
@@ -243,8 +263,21 @@ function setupControls(){
  window.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')interact();if(e.key==='Shift')running=true;if(e.key==='c'||e.key==='C')$('#cameraBtn').click();if(e.key==='w'||e.key==='ArrowUp')move.y=-1;if(e.key==='s'||e.key==='ArrowDown')move.y=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1});
  window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false;if(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))move={x:0,y:0}});
 }
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');gender=b.dataset.gender});
-$('#startBtn').onclick=()=>{if(!renderer)init();started=true;$('#start').style.display='none';setupControls();load();showToast('به CITY LIFE خوش آمدی!')};
+window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},700)});
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},700)});
+document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');gender=b.dataset.gender});
+$('#startBtn').onclick=async()=>{
+ try{
+  if(screen.orientation && screen.orientation.lock){await screen.orientation.lock('landscape').catch(()=>{});}
+  if(!renderer)init();
+  started=true;$('#start').style.display='none';$('#loading').style.display='none';
+  setupControls();load();showToast('به CITY LIFE خوش آمدی!');
+ }catch(err){
+  console.error(err);
+  $('#loading').style.display='none';
+  showToast('خطا در اجرای بازی؛ صفحه را تازه‌سازی کن');
+ }
+};
 </script>
 </body>
 </html>
