@@ -1,286 +1,115 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#101923">
-<title>City Life — زندگی شهری</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111d2a">
+<title>CITY LIFE — زندگی شهری</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
-:root{--glass:rgba(12,22,32,.88);--line:rgba(255,255,255,.13);--gold:#ffc65c;--mint:#61dfb0}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#fff;font-family:Vazirmatn,system-ui,sans-serif;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-#game{position:fixed;inset:0}
-.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:18px;box-shadow:0 12px 35px #0005}
-#hud{position:absolute;inset:0;pointer-events:none}
-#topbar{position:absolute;top: max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.brand{padding:8px 13px;font-weight:800;letter-spacing:.3px;font-size:14px}
-.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.stat{padding:7px 10px;font-size:12px;min-width:76px;text-align:center}
-.stat b{color:var(--gold);display:block;font-size:14px}
-#hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);padding:7px 14px;font-size:12px;white-space:nowrap;max-width:90%;text-align:center;opacity:0;transition:.2s}
-#hint.show{opacity:1}
-#bottomleft{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:15px;display:flex;gap:8px;pointer-events:auto}
-.roundbtn{border:1px solid var(--line);background:var(--glass);color:white;border-radius:14px;padding:10px 13px;font:600 12px Vazirmatn;backdrop-filter:blur(12px)}
-#joystick{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:22px;width:124px;height:124px;border-radius:50%;background:#0b182c88;border:2px solid #ffffff44;pointer-events:auto;touch-action:none}
-#stick{position:absolute;width:52px;height:52px;border-radius:50%;background:#dcecffbb;border:2px solid #fff;left:34px;top:34px;box-shadow:0 3px 12px #0008}
-#actions{position:absolute;right:165px;bottom:max(30px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-.action{width:62px;height:48px;border-radius:15px;border:1px solid #ffffff44;background:#102338d9;color:white;font:700 12px Vazirmatn}
-.action.primary{background:#d28a24;color:#1b170e;border:0}
-#interact{display:none}
-#toast{position:absolute;bottom:170px;left:50%;transform:translateX(-50%);padding:9px 16px;font-size:12px;opacity:0;transition:.2s;white-space:nowrap}
-#toast.show{opacity:1}
-#modalwrap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#02081099;pointer-events:auto}
-#modal{width:min(560px,100%);max-height:88%;overflow:auto;padding:18px}
-.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-h2{font-size:19px;margin:0}
-.sub{font-size:12px;color:#b9c8d7;line-height:1.8}
-.close{border:0;background:#ffffff18;color:white;border-radius:10px;padding:7px 12px;font:600 14px Vazirmatn}
-.tabs{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:#ffffff0b;color:#fff;padding:8px 12px;border-radius:11px;font:600 12px Vazirmatn}
-.tab.active{background:#e8a63e;color:#231708;border-color:#e8a63e}
-.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.item{border:1px solid var(--line);background:#ffffff09;border-radius:13px;padding:11px}
-.item strong{display:block;font-size:13px}
-.item small{color:#b9c8d7;font-size:11px;display:block;margin:4px 0 9px}
-.item button,.wide{width:100%;border:0;border-radius:9px;background:#d99a37;color:#201607;padding:8px;font:700 12px Vazirmatn}
-.item button:disabled{opacity:.35}
-.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14;font-size:13px}
-#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#102235ee,#07101cee)}
-.startcard{width:min(440px,100%);padding:24px;text-align:center}
-.logo{font-size:30px;font-weight:800;color:#ffd17a;letter-spacing:1px}
-.startcard p{color:#c3d0dc;font-size:13px;line-height:2}
-.choices{display:flex;gap:10px;margin:18px 0}
-.choice{flex:1;padding:13px;border:1px solid var(--line);background:#ffffff0b;color:white;border-radius:13px;font:600 14px Vazirmatn}
-.choice.selected{border:2px solid var(--gold);background:#ffc65c1c}
-.startbtn{width:100%;padding:13px;border:0;border-radius:13px;background:linear-gradient(90deg,#f6bd5d,#e89532);font:800 15px Vazirmatn;color:#211708}
-#mobilehelp{font-size:11px;color:#9eb0c0;margin-top:12px}
-@media(min-width:800px){#joystick{width:140px;height:140px}#stick{left:42px;top:42px}#actions{right:185px;flex-direction:row}}
-
-#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#203d53,#08111d 70%);text-align:center;padding:24px}
-.loader-card{width:min(360px,90%);padding:26px}
-.spinner{width:42px;height:42px;border:4px solid #ffffff30;border-top-color:#ffc65c;border-radius:50%;margin:18px auto;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#orientationNotice{display:none;position:fixed;inset:0;z-index:30;background:#07111df5;align-items:center;justify-content:center;text-align:center;padding:25px}
-#orientationNotice .panel{padding:24px;max-width:330px}
-@media (orientation:portrait){#orientationNotice{display:flex}}
-#game canvas{position:absolute;inset:0}
-#hud{z-index:2}
-#modalwrap{z-index:5}
-#start{z-index:4}
-
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b28;color:#fff;font-family:Tahoma,Arial,sans-serif;touch-action:none}
+#stage{position:fixed;inset:0;background:#9fc4d0}canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:max(8px,env(safe-area-inset-top));left:9px;right:9px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill,.btn,.panel{background:#101d2beF;border:1px solid #ffffff27;color:#fff;border-radius:14px;box-shadow:0 4px 18px #0003}
+.brand{padding:10px 13px;font-weight:bold}.stats{display:flex;gap:6px}.stat{padding:7px 10px;text-align:center;font-size:11px;min-width:65px}.stat b{display:block;color:#ffd17a;font-size:14px;margin-top:3px}
+#bottom{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto}
+.btn{padding:10px 12px;font-weight:bold;font-size:12px}
+#joy{position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#10223599;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#e5edf5d9;border:2px solid white}
+#actions{position:absolute;right:145px;bottom:max(25px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+#actions button{width:67px;height:43px}.primary{background:#d99a37;color:#211707;border:0}
+#hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);padding:8px 13px;font-size:12px;white-space:nowrap;display:none}
+#toast{position:absolute;bottom:160px;left:50%;transform:translateX(-50%);padding:9px 14px;font-size:12px;display:none;white-space:nowrap}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(145deg,#10283a,#08111c);z-index:5}
+.card{width:min(430px,100%);padding:23px;text-align:center;background:#142538;border:1px solid #ffffff25;border-radius:20px;box-shadow:0 18px 55px #0008}
+.logo{font-size:30px;font-weight:900;color:#ffd17a;letter-spacing:1px}.desc{font-size:13px;line-height:2;color:#c5d3df}
+.choices{display:flex;gap:9px;margin:15px 0}.choice{flex:1;padding:12px;background:#ffffff0b;border:1px solid #ffffff35;border-radius:12px;color:#fff;font-weight:bold}.choice.sel{border:2px solid #ffd17a;background:#ffd17a18}
+.start{width:100%;padding:13px;border:0;border-radius:12px;background:#f0b34f;color:#241807;font-size:15px;font-weight:bold}
+#progress{height:5px;background:#ffffff20;border-radius:9px;margin:15px 0 7px;overflow:hidden}#bar{height:100%;width:0;background:#ffd17a;transition:width .2s}
+#modalwrap{position:fixed;inset:0;z-index:8;background:#0009;display:none;align-items:center;justify-content:center;padding:14px}
+#modal{width:min(540px,100%);max-height:88%;overflow:auto;padding:17px;background:#142538;border:1px solid #ffffff35;border-radius:18px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.mhead h3{margin:0;font-size:18px}.close{background:#ffffff18;color:white;border:0;border-radius:9px;padding:8px 12px}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.tab{background:#ffffff12;color:white;border:1px solid #ffffff25;border-radius:9px;padding:8px 10px}.tab.on{background:#e5a13c;color:#241807}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item{background:#ffffff0b;border:1px solid #ffffff20;border-radius:12px;padding:10px;font-size:13px}.item small{display:block;color:#bac9d6;margin:6px 0}.item button{width:100%;padding:8px;background:#e6a23c;color:#211707;border:0;border-radius:8px;font-weight:bold}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff20;font-size:13px}
+#rotate{display:none;position:fixed;inset:0;background:#091522;z-index:20;align-items:center;justify-content:center;text-align:center;padding:25px;font-size:16px;line-height:2}
+@media(orientation:portrait){body.playing #rotate{display:flex}body.playing #hud{display:none}}
 </style>
 </head>
 <body>
-
-<div id="loading"><div class="loader-card panel"><div class="logo">CITY LIFE</div><div class="spinner"></div><div>در حال آماده‌سازی شهر...</div><div class="sub">لطفاً چند لحظه صبر کن</div></div></div>
-<div id="orientationNotice"><div class="panel"><div style="font-size:42px">📱↻</div><h2>گوشی را افقی کن</h2><p class="sub">برای تجربه بهتر CITY LIFE، صفحه را در حالت افقی نگه دار.</p></div></div>
-<div id="game"></div>
+<div id="stage"><canvas id="world"></canvas></div>
 <div id="hud">
- <div id="topbar">
-  <div class="brand panel">🏙️ CITY LIFE</div>
-  <div class="stats">
-   <div class="stat panel">💵 پول<b id="money">۵۰۰</b></div>
-   <div class="stat panel">📦 انبار<b id="stock">۰</b></div>
-   <div class="stat panel">🕘 ساعت<b id="clock">08:00</b></div>
-  </div>
- </div>
- <div id="hint" class="panel">برای تعامل نزدیک شو</div>
- <div id="bottomleft">
-  <button class="roundbtn" id="cameraBtn">🎥 تغییر دوربین</button>
-  <button class="roundbtn" id="saveBtn">💾 ذخیره</button>
- </div>
- <div id="joystick"><div id="stick"></div></div>
- <div id="actions">
-  <button class="action" id="runBtn">🏃 دویدن</button>
-  <button class="action primary" id="interact">تعامل</button>
- </div>
- <div id="toast" class="panel"></div>
+ <div id="top"><div class="brand pill">🏙️ CITY LIFE</div><div class="stats"><div class="stat pill">🕘 ساعت<b id="time">08:00</b></div><div class="stat pill">📦 انبار<b id="stock">۰</b></div><div class="stat pill">💵 پول<b id="money">۵۰۰</b></div></div></div>
+ <div id="hint" class="pill"></div><div id="toast" class="pill"></div>
+ <div id="bottom"><button class="btn" id="cam">🎥 سوم‌شخص</button><button class="btn" id="save">💾 ذخیره</button></div>
+ <div id="joy"><div id="knob"></div></div><div id="actions"><button class="btn" id="run">🏃 دویدن</button><button class="btn primary" id="use" style="display:none">تعامل</button></div>
 </div>
-<div id="modalwrap"><div id="modal" class="panel"></div></div>
-<div id="start">
- <div class="startcard panel">
-  <div class="logo">CITY LIFE</div>
-  <div style="color:#ffd17a;font-size:12px">زندگی شهری از یک سوپرمارکت کوچک شروع می‌شود</div>
-  <p>شخصیتت را انتخاب کن. در این نسخه می‌توانی در محله قدم بزنی، وارد سوپرمارکت شوی، با کامپیوتر سفارش بدهی و محصولات را در قفسه‌ها بچینی.</p>
-  <div class="choices">
-   <button class="choice selected" data-gender="male">👨 مرد</button>
-   <button class="choice" data-gender="female">👩 زن</button>
-  </div>
-  <button class="startbtn" id="startBtn">شروع زندگی جدید</button>
-  <div id="mobilehelp">کنترل: جوی‌استیک برای حرکت • دکمه تعامل برای استفاده از وسایل</div>
- </div>
-</div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const $=s=>document.querySelector(s);
-const fa=n=>Math.floor(n).toLocaleString('fa-IR');
-let scene,camera,renderer,player,clock3=new THREE.Clock(),gender='male',started=false,firstPerson=false;
-let move={x:0,y:0},running=false,near=null,worldTime=8,toastTimer;
-const state={money:500,inventory:{cola:0,water:0,juice:0,chips:0,candy:0,biscuit:0},shelves:2,shelfItems:{drinks:0,snacks:0},day:1};
-const products=[
- {id:'cola',name:'نوشابه',cat:'drinks',price:18,sell:30,icon:'🥤'},
- {id:'water',name:'آب معدنی',cat:'drinks',price:8,sell:15,icon:'💧'},
- {id:'juice',name:'آبمیوه',cat:'drinks',price:15,sell:25,icon:'🧃'},
- {id:'chips',name:'چیپس',cat:'snacks',price:12,sell:22,icon:'🥔'},
- {id:'candy',name:'شکلات',cat:'snacks',price:10,sell:20,icon:'🍫'},
- {id:'biscuit',name:'بیسکویت',cat:'snacks',price:9,sell:18,icon:'🍪'}
-];
-const mats={};
-function mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough})}
-function box(parent,x,y,z,w,h,d,material){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;m.receiveShadow=true;return m}
-function cylinder(parent,x,y,z,r,h,material){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;return m}
-function makeTextSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#102235';ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffd27a';ctx.font='bold 54px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);let t=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(4,1,1);return s}
-function init(){
- if(!document.createElement('canvas').getContext('webgl2') && !document.createElement('canvas').getContext('webgl')){
-  throw new Error('WebGL is not supported on this device');
- }
- scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc8e4);scene.fog=new THREE.Fog(0x9cc8e4,28,95);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('#game').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xd9edff,0x59634a,2));
- const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
- buildWorld();makePlayer();
- camera.position.set(0,4.1, -3.8);camera.lookAt(0,1.1,3);
- window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));animate();
+<div id="overlay"><div class="card"><div class="logo">CITY LIFE</div><div style="color:#ffd17a;font-size:12px">زندگی شهری از یک سوپرمارکت کوچک شروع می‌شود</div><p class="desc" id="loadtext">در حال آماده‌سازی بازی...</p><div id="progress"><div id="bar"></div></div><div class="choices"><button class="choice sel" data-g="male">👨 مرد</button><button class="choice" data-g="female">👩 زن</button></div><button class="start" id="start" disabled>آماده‌سازی...</button><div class="desc" style="font-size:11px;margin-top:10px">نسخه آزمایشی موبایل • کنترل لمسی</div></div></div>
+<div id="modalwrap"><div id="modal"></div></div>
+<div id="rotate">📱<br>لطفاً گوشی را افقی کنید تا شهر را بهتر ببینید.</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d',{alpha:false});
+const $=s=>document.querySelector(s), fa=n=>Math.floor(n).toLocaleString('fa-IR');
+let W=0,H=0,dpr=1,started=false,gender='male',camMode=0,move={x:0,y:0},running=false,player={x:0,y:0},time=8,day=1,near=null,toastTimer=0,tab='products';
+const data={money:500,shelves:2,inventory:{cola:0,water:0,juice:0,chips:0,candy:0,biscuit:0},placed:{drinks:0,snacks:0}};
+const goods=[['cola','🥤 نوشابه','drinks',18,30],['water','💧 آب معدنی','drinks',8,15],['juice','🧃 آبمیوه','drinks',15,25],['chips','🥔 چیپس','snacks',12,22],['candy','🍫 شکلات','snacks',10,20],['biscuit','🍪 بیسکویت','snacks',9,18]];
+const places=[{id:'computer',name:'کامپیوتر مدیریت',x:3.4,y:-12},{id:'drinks',name:'قفسه نوشیدنی',x:-3.4,y:-14},{id:'snacks',name:'قفسه خوراکی',x:0,y:-14},{id:'restaurant',name:'رستوران',x:13,y:5},{id:'home',name:'خانه',x:-13,y:-7}];
+function resize(){dpr=Math.min(devicePixelRatio||1,1.7);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function project(x,y){const scale=Math.min(W/30,H/19)*.9;return {x:W*.5+(x-player.x)*scale*.88,y:H*.53+(y-player.y)*scale*.52, s:scale}}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function rectWorld(x,y,w,h,color){const a=project(x,y),s=a.s;ctx.fillStyle=color;ctx.fillRect(a.x-w*s*.44,a.y-h*s*.25,w*s*.88,h*s*.5)}
+function textWorld(t,x,y,size=12,color='#fff'){const p=project(x,y);ctx.font=`bold ${size}px Tahoma`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#18202a';ctx.strokeText(t,p.x,p.y);ctx.fillStyle=color;ctx.fillText(t,p.x,p.y)}
+function drawBuilding(x,y,w,h,color,label){const p=project(x,y),s=p.s;ctx.fillStyle='#0003';ctx.fillRect(p.x-w*s*.48+6,p.y-h*s*.6+7,w*s*.96,h*s*1.1);ctx.fillStyle=color;ctx.fillRect(p.x-w*s*.48,p.y-h*s*.6,w*s*.96,h*s*1.1);ctx.fillStyle='#263a4b';ctx.fillRect(p.x-w*s*.48,p.y-h*s*.6,w*s*.96,Math.max(7,s*.25));ctx.fillStyle='#8cc6d5';for(let i=0;i<Math.max(1,Math.floor(w/2.5));i++)ctx.fillRect(p.x-w*s*.35+i*w*s*.29,p.y-h*s*.36,s*.38,s*.42);textWorld(label,x,y-h*.72,Math.max(10,s*.65),'#fff')}
+function drawShop(){const p=project(0,-13),s=p.s;ctx.fillStyle='#d5c3a2';ctx.fillRect(p.x-6*s,p.y-2.6*s,12*s,5.2*s);ctx.fillStyle='#34495c';ctx.fillRect(p.x-6*s,p.y-2.6*s,12*s,.6*s);ctx.fillStyle='#173b4c';ctx.fillRect(p.x-3.8*s,p.y-3.55*s,7.6*s,.8*s);ctx.fillStyle='#ffd27a';ctx.font=`bold ${Math.max(10,s*.55)}px Tahoma`;ctx.textAlign='center';ctx.fillText('SUPERMARKET',p.x,p.y-3*s);ctx.fillStyle='#9bd0db';ctx.fillRect(p.x-5.5*s,p.y-1.6*s,2.4*s,2.6*s);ctx.fillRect(p.x+3.1*s,p.y-1.6*s,2.4*s,2.6*s);
+ // visible shelves and counter
+ for(const x of [-3.4,0]){const q=project(x,-14),sw=s*2.1;ctx.fillStyle='#795638';ctx.fillRect(q.x-sw/2,q.y-s*1.05,sw,s*1.75);for(let j=0;j<3;j++){ctx.fillStyle='#d8c6a5';ctx.fillRect(q.x-sw/2,q.y-s*.8+j*s*.58,sw,s*.08)}}
+ const c=project(3.4,-12);ctx.fillStyle='#8b603e';ctx.fillRect(c.x-s*.8,c.y-s*.5,s*1.6,s*.8);ctx.fillStyle='#72b5bd';ctx.fillRect(c.x-s*.25,c.y-s*.95,s*.5,s*.4);
 }
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-function buildWorld(){
- const grass=mat(0x66865a),road=mat(0x343b43),side=mat(0xbab9a8),white=mat(0xf1e8d2),brick=mat(0xb97855),blue=mat(0x6e9db5),glass=new THREE.MeshStandardMaterial({color:0x9ed8e8,transparent:true,opacity:.48,roughness:.15}),dark=mat(0x29323a),wood=mat(0x805536),green=mat(0x416b45);
- box(scene,0,-.22,0,100,.4,100,grass);
- box(scene,0,-.08,0,13,.18,90,road);box(scene,0,-.02,0,100,.12,10,road);
- box(scene,8,-.01,0,3,.18,90,side);box(scene,-8,-.01,0,3,.18,90,side);box(scene,0,-.01,7,100,.18,3,side);box(scene,0,-.01,-7,100,.18,3,side);
- for(let z=-42;z<=42;z+=6){box(scene,0,.03,z,.18,.04,2.4,mat(0xe9dfaa))}
- // Decorative neighborhood blocks
- const buildings=[[-18,-14,9,10,brick],[-28,8,11,13,blue],[18,-17,10,12,mat(0xd2b58a)],[28,10,12,10,mat(0x9c9bba)],[-19,27,9,12,mat(0xc9a18b)],[20,30,12,13,mat(0x7d9d9a)]];
- for(const [x,z,w,h,m] of buildings){box(scene,x,h/2,z,w,h,w*.75,m);box(scene,x,h+.35,z,w*.82,.7,w*.62,dark);for(let yy=2;yy<h-1;yy+=2.6)for(let xx=-w/2+1.4;xx<w/2;xx+=3)box(scene,x+xx,yy,z+w*.38,w*.55,1,.08,glass)}
+function draw(){ctx.fillStyle='#9fc4d0';ctx.fillRect(0,0,W,H);const s=Math.min(W/30,H/19)*.9;
+ // ground, roads
+ poly([[-50,-50],[50,-50],[50,50],[-50,50]],'#739565');poly([[-7,-50],[7,-50],[7,50],[-7,50]],'#3c454c');poly([[-50,-7],[50,-7],[50,7],[-50,7]],'#3c454c');
+ for(let y=-45;y<45;y+=7)rectWorld(0,y,.15,2,'#d7c88e');
+ for(let i=0;i<8;i++){drawBuilding(-18+(i%3)*16,-26+Math.floor(i/3)*18,8,7,['#b97855','#7199aa','#c9ad84','#9b9aba'][i%4],'');}
  // trees
- for(let i=0;i<34;i++){let x=(Math.sin(i*12.7)*1)* (18+Math.random()*22),z=(Math.cos(i*8.2))*34;if(Math.abs(x)<10)x+=Math.sign(x||1)*13;cylinder(scene,x,.9,z,.22,1.8,wood);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,9,8),green);crown.position.set(x,2.2,z);crown.castShadow=true;scene.add(crown)}
- buildStore();buildRestaurant();buildHome();
+ for(let i=0;i<17;i++){let x=Math.sin(i*8.2)*24,y=Math.cos(i*4.9)*30;if(Math.abs(x)<9)x+=Math.sign(x||1)*12;const p=project(x,y);ctx.fillStyle='#76543a';ctx.fillRect(p.x-3,p.y,6,14);ctx.fillStyle='#47784d';ctx.beginPath();ctx.arc(p.x,p.y-5,11,0,7);ctx.fill()}
+ drawShop();drawBuilding(13,5,8,5,'#c99a68','رستوران');drawBuilding(-13,-7,7,5,'#bca98f','خانه');
+ // player
+ const p=project(player.x,player.y),scale=p.s;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(p.x,p.y+scale*.38,scale*.32,scale*.13,0,0,7);ctx.fill();ctx.fillStyle=gender==='female'?'#9c5c9e':'#2e7096';ctx.fillRect(p.x-scale*.18,p.y-scale*.2,scale*.36,scale*.55);ctx.fillStyle='#d6a17f';ctx.beginPath();ctx.arc(p.x,p.y-scale*.34,scale*.17,0,7);ctx.fill();ctx.fillStyle='#27394b';ctx.fillRect(p.x-scale*.17,p.y+scale*.3,scale*.13,scale*.28);ctx.fillRect(p.x+scale*.04,p.y+scale*.3,scale*.13,scale*.28);
+ // vignette and camera mode indicator
+ if(camMode===1){ctx.fillStyle='#08131c';ctx.fillRect(0,0,W,H);ctx.fillStyle='#172c3c';ctx.fillRect(W*.08,H*.12,W*.84,H*.72);ctx.fillStyle='#8fc1c9';ctx.fillRect(W*.1,H*.15,W*.8,H*.5);ctx.fillStyle='#274b3a';ctx.fillRect(W*.1,H*.55,W*.8,H*.27);ctx.fillStyle='#fff';ctx.font='bold 14px Tahoma';ctx.textAlign='center';ctx.fillText('نمای اول‌شخص — برای حرکت از جوی‌استیک استفاده کن',W/2,H*.9)}
 }
-let shelfMeshes=[];
-function buildStore(){
- const g=new THREE.Group();g.position.set(0,0,-13);scene.add(g);
- // open-front shop shell
- box(g,0,2.1,-3.3,12,4.2,.35,mat(0xe9d9bd));box(g,-5.85,2.1,0,.3,4.2,6.6,mat(0xe9d9bd));box(g,5.85,2.1,0,.3,4.2,6.6,mat(0xe9d9bd));box(g,0,4.2,0,12,.35,6.6,mat(0x485c70));box(g,0,-.04,0,12,.12,6.6,mat(0xb9a58b));
- // shop sign and facade
- box(g,0,4.7,3.38,7.5,.9,.22,mat(0x173b4c));let sign=makeTextSprite('SUPERMARKET');sign.position.set(0,4.72,3.52);g.add(sign);
- box(g,-3.2,1.8,3.25,2.2,3.2,.1,glass);box(g,3.2,1.8,3.25,2.2,3.2,.1,glass);
- // shelves
- createShelf(g,-3.5,0,-1.2,'drinks');createShelf(g,0,0,-1.2,'snacks');
- // checkout and computer
- box(g,3.7,.55,1.3,1.7,1.1,.85,wood);box(g,3.7,1.35,1.3,.8,.55,.12,dark);box(g,3.7,1.68,1.3,.72,.42,.05,mat(0x62a6a4));
- const comp={type:'computer',name:'کامپیوتر مدیریت',pos:new THREE.Vector3(3.7,0,-11.7),object:g};interactables.push(comp);
- const sh1={type:'shelf',name:'قفسه نوشیدنی',pos:new THREE.Vector3(-3.5,0,-14.2),cat:'drinks'};
- const sh2={type:'shelf',name:'قفسه خوراکی',pos:new THREE.Vector3(0,0,-14.2),cat:'snacks'};
- interactables.push(sh1,sh2);
- const label=makeTextSprite('CITY MARKET');label.position.set(0,5.55,3.6);label.scale.set(3.8,.65,1);g.add(label);
+function totalStock(){return Object.values(data.inventory).reduce((a,b)=>a+b,0)}
+function hud(){$('#money').textContent=fa(data.money);$('#stock').textContent=fa(totalStock());$('#time').textContent=String(Math.floor(time)).padStart(2,'0')+':'+String(Math.floor(time%1*60)).padStart(2,'0')}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',2100)}
+function save(){localStorage.setItem('citylife_save_v1',JSON.stringify({data,player,time,day,gender}));toast('بازی ذخیره شد ✓')}
+function load(){try{const d=JSON.parse(localStorage.getItem('citylife_save_v1'));if(d){Object.assign(data,d.data||{});player=d.player||player;time=d.time||8;day=d.day||1;gender=d.gender||gender}}catch(e){}hud()}
+function nearest(){near=null;let best=3.5;for(const p of places){const d=Math.hypot(p.x-player.x,p.y-player.y);if(d<best){best=d;near=p}}$('#use').style.display=near?'block':'none';$('#hint').style.display=near?'block':'none';if(near)$('#hint').textContent='نزدیک شدی: '+near.name}
+function modal(html){$('#modal').innerHTML=html;$('#modalwrap').style.display='flex';$('#modal').querySelector('#close')?.addEventListener('click',()=>$('#modalwrap').style.display='none')}
+function computer(){tab='products';renderComputer()}
+function renderComputer(){let content='';if(tab==='products'){content='<p class="desc">محصولات را سفارش بده؛ کالاها وارد انبار می‌شوند.</p><div class="grid">'+goods.map(g=>`<div class="item"><b>${g[1]}</b><small>خرید ${g[3]} • فروش ${g[4]} سکه</small><button data-buy="${g[0]}">خرید ۵ عدد • ${g[3]*5} سکه</button></div>`).join('')+'</div>'}else if(tab==='shelves'){content=`<p class="desc">قفسه جدید بخر. در این نسخه قفسه خریداری‌شده به موجودی تجهیزات اضافه می‌شود.</p><div class="item"><b>🗄️ قفسه فروشگاهی</b><small>تعداد فعلی: ${data.shelves} • قیمت: ۱۲۰ سکه</small><button id="buyshelf">خرید قفسه</button></div>`}else{content=`<div class="row"><span>موجودی پول</span><b>${fa(data.money)}</b></div><div class="row"><span>کالای انبار</span><b>${fa(totalStock())}</b></div><div class="row"><span>قفسه‌ها</span><b>${fa(data.shelves)}</b></div><div class="row"><span>کالای چیده‌شده</span><b>${fa(data.placed.drinks+data.placed.snacks)}</b></div>`}
+ modal(`<div class="mhead"><h3>💻 مدیریت سوپرمارکت</h3><button class="close" id="close">بستن ✕</button></div><div class="tabs"><button class="tab ${tab==='products'?'on':''}" data-tab="products">خرید محصول</button><button class="tab ${tab==='shelves'?'on':''}" data-tab="shelves">خرید قفسه</button><button class="tab ${tab==='stats'?'on':''}" data-tab="stats">گزارش</button></div>${content}`);
+ $('#modal').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderComputer()});
+ $('#modal').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const g=goods.find(x=>x[0]===b.dataset.buy),cost=g[3]*5;if(data.money<cost){toast('پول کافی نیست');return}data.money-=cost;data.inventory[g[0]]+=5;hud();renderComputer();toast('۵ عدد کالا به انبار اضافه شد')});
+ $('#buyshelf')?.addEventListener('click',()=>{if(data.money<120){toast('پول کافی نیست');return}data.money-=120;data.shelves++;hud();renderComputer();toast('قفسه به تجهیزات اضافه شد')});
 }
-function createShelf(parent,x,y,z,cat){
- const group=new THREE.Group();group.position.set(x,y,z);parent.add(group);
- box(group,0,1,0,2.2,2,.75,mat(0x87613e));for(let yy=.45;yy<2;yy+=.65)box(group,0,yy,.02,2.15,.09,.78,mat(0xd6c4a4));
- for(let xx=-.8;xx<=.8;xx+=.4){box(group,xx,2.05,0,.08,.08,.8,mat(0x533c2a))}
- shelfMeshes.push({group,cat});
+function shelf(cat){const arr=goods.filter(g=>g[2]===cat&&data.inventory[g[0]]>0);modal(`<div class="mhead"><h3>${cat==='drinks'?'🥤 قفسه نوشیدنی':'🍪 قفسه خوراکی'}</h3><button class="close" id="close">بستن ✕</button></div><p class="desc">یک کالا را از انبار انتخاب کن تا در قفسه قرار بگیرد.</p><div class="grid">${arr.length?arr.map(g=>`<div class="item"><b>${g[1]}</b><small>موجودی: ${fa(data.inventory[g[0]])}</small><button data-place="${g[0]}">چیدن ۱ عدد</button></div>`).join(''):'<p class="desc">انبار خالی است؛ از کامپیوتر محصول سفارش بده.</p>'}</div>`);
+ $('#modal').querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{const g=goods.find(x=>x[0]===b.dataset.place);data.inventory[g[0]]--;data.placed[cat]++;hud();shelf(cat);toast('محصول در قفسه چیده شد')});
 }
-function buildRestaurant(){const g=new THREE.Group();g.position.set(13,0,3);scene.add(g);box(g,0,2,0,9,4,7,mat(0xd6a16c));box(g,0,4.1,0,9.4,.35,7.4,mat(0x653f2d));box(g,0,2,3.56,5,3.2,.12,mat(0x8bc1ce));let s=makeTextSprite('RESTAURANT');s.position.set(0,4.65,3.8);s.scale.set(3.5,.8,1);g.add(s);interactables.push({type:'restaurant',name:'رستوران',pos:new THREE.Vector3(13,0,5.5)})}
-function buildHome(){const g=new THREE.Group();g.position.set(-13,0,-12);scene.add(g);box(g,0,2,0,7,4,7,mat(0xc7b99f));box(g,0,4.1,0,7.5,.35,7.5,mat(0x5c4850));box(g,0,1.1,3.56,1.5,2.2,.1,wood);let s=makeTextSprite('HOME');s.position.set(0,4.55,3.8);s.scale.set(2,.65,1);g.add(s);box(g,0,.15,4.8,2,.3,3,mat(0x777777));interactables.push({type:'home',name:'خانه',pos:new THREE.Vector3(-13,0,-7)})}
-const interactables=[];
-function makePlayer(){
- player=new THREE.Group();player.position.set(0,0,3);scene.add(player);
- const skin=mat(gender==='female'?0xd89d7b:0xc58b68),shirt=mat(gender==='female'?0x9b5b9e:0x2d7197),pants=mat(0x293c55),shoe=mat(0x252525);
- const body= new THREE.Group();player.add(body);player.userData.body=body;
- cylinder(body,0,1.12,0,.28,.8,shirt);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,14,12),skin);head.position.y=1.72;body.add(head);box(body,-.14,.55,0,.17,.65,.2,pants);box(body,.14,.55,0,.17,.65,.2,pants);box(body,-.14,.18,.07,.2,.13,.34,shoe);box(body,.14,.18,.07,.2,.13,.34,shoe);
-}
-function showToast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2100)}
-function updateHud(){$('#money').textContent=fa(state.money);$('#stock').textContent=fa(Object.values(state.inventory).reduce((a,b)=>a+b,0));$('#clock').textContent=String(Math.floor(worldTime)).padStart(2,'0')+':'+String(Math.floor((worldTime%1)*60)).padStart(2,'0')}
-function save(){localStorage.setItem('citylife_save',JSON.stringify({...state,player:{x:player.position.x,z:player.position.z},worldTime,gender}));showToast('بازی ذخیره شد ✓')}
-function load(){try{const d=JSON.parse(localStorage.getItem('citylife_save'));if(d){Object.assign(state,d);if(d.player){player.position.set(d.player.x,0,d.player.z)}worldTime=d.worldTime||8;gender=d.gender||'male';showToast('بازی قبلی بارگذاری شد')}}catch(e){}updateHud()}
-function openComputer(){
- const modal=$('#modal');let tab='products';
- function render(){
-  let body='';
-  if(tab==='products'){
-   body='<div class="sub">محصولات را سفارش بده. سفارش‌ها مستقیم به انبار می‌روند؛ برای فروش باید آن‌ها را در قفسه مناسب بچینی.</div><div class="items" style="margin-top:12px">'+products.map(p=>`<div class="item"><strong>${p.icon} ${p.name}</strong><small>قیمت خرید: ${p.price} سکه • قیمت فروش: ${p.sell} سکه</small><button data-buy="${p.id}">خرید ۵ عدد • ${p.price*5} سکه</button></div>`).join('')+'</div>';
-  }else if(tab==='shelves'){
-   body=`<div class="sub">قفسه جدید بخر تا فضای بیشتری برای نمایش محصولات داشته باشی. قفسه خریداری‌شده فعلاً به انبار تجهیزات اضافه می‌شود.</div><div class="item" style="margin-top:12px"><strong>🗄️ قفسه فروشگاهی</strong><small>قیمت: ۱۲۰ سکه • تعداد قفسه‌های فعلی: ${state.shelves}</small><button id="buyShelf">خرید قفسه • ۱۲۰ سکه</button></div>`;
-  }else{
-   body='<div class="row"><span>💵 موجودی پول</span><b>'+fa(state.money)+' سکه</b></div><div class="row"><span>📦 مجموع کالاهای انبار</span><b>'+fa(Object.values(state.inventory).reduce((a,b)=>a+b,0))+'</b></div><div class="row"><span>🗄️ تعداد قفسه‌ها</span><b>'+fa(state.shelves)+'</b></div><div class="row"><span>🥤 موجودی روی قفسه نوشیدنی</span><b>'+fa(state.shelfItems.drinks)+'</b></div><div class="row"><span>🍪 موجودی روی قفسه خوراکی</span><b>'+fa(state.shelfItems.snacks)+'</b></div>';
-  }
-  modal.innerHTML=`<div class="modalhead"><h2>💻 مدیریت سوپرمارکت</h2><button class="close" id="closeModal">✕</button></div><div class="tabs"><button class="tab ${tab==='products'?'active':''}" data-tab="products">🛒 خرید محصول</button><button class="tab ${tab==='shelves'?'active':''}" data-tab="shelves">🗄️ خرید قفسه</button><button class="tab ${tab==='stats'?'active':''}" data-tab="stats">📊 وضعیت فروشگاه</button></div>${body}`;
-  $('#closeModal').onclick=closeModal;modal.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
-  modal.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.buy),cost=p.price*5;if(state.money<cost){showToast('پول کافی نیست');return}state.money-=cost;state.inventory[p.id]+=5;updateHud();render();showToast('۵ عدد '+p.name+' به انبار اضافه شد')});
-  const bs=$('#buyShelf');if(bs)bs.onclick=()=>{if(state.money<120){showToast('پول کافی نیست');return}state.money-=120;state.shelves++;updateHud();render();showToast('قفسه به انبار تجهیزات اضافه شد')};
- }
- render();$('#modalwrap').style.display='flex';
-}
-function openShelf(cat){
- const names=cat==='drinks'?'قفسه نوشیدنی':'قفسه خوراکی';const goods=products.filter(p=>p.cat===cat&&state.inventory[p.id]>0);
- $('#modal').innerHTML=`<div class="modalhead"><h2>🛒 ${names}</h2><button class="close" id="closeModal">✕</button></div><div class="sub">کالای موردنظر را از انبار انتخاب کن و ۱ عدد در این قفسه بچین.</div><div class="items" style="margin-top:12px">${goods.length?goods.map(p=>`<div class="item"><strong>${p.icon} ${p.name}</strong><small>موجودی انبار: ${fa(state.inventory[p.id])}</small><button data-place="${p.id}">چیدن ۱ عدد</button></div>`).join(''):'<div class="sub">انبار خالی است. از کامپیوتر محصول سفارش بده.</div>'}</div>`;
- $('#modalwrap').style.display='flex';$('#closeModal').onclick=closeModal;
- $('#modal').querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.place);state.inventory[p.id]--;state.shelfItems[cat]++;updateHud();showToast(p.name+' در قفسه چیده شد');openShelf(cat)});
-}
-function closeModal(){$('#modalwrap').style.display='none'}
-function interact(){
- if(!near)return;
- if(near.type==='computer')openComputer();
- else if(near.type==='shelf')openShelf(near.cat);
- else if(near.type==='restaurant')showToast('رستوران در نسخه بعدی فعال می‌شود');
- else if(near.type==='home')showToast('خانه و خواب در نسخه بعدی فعال می‌شوند');
-}
-function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-function updateNear(){
- near=null;let best=3.1;
- for(const o of interactables){let d=distance(player.position,o.pos);if(d<best){best=d;near=o}}
- const btn=$('#interact'),hint=$('#hint');
- if(near){btn.style.display='block';hint.textContent='نزدیک شدی: '+near.name;hint.classList.add('show')}
- else{btn.style.display='none';hint.classList.remove('show')}
-}
-function animate(){
- requestAnimationFrame(animate);let dt=Math.min(clock3.getDelta(),.04);
- if(started&&$('#modalwrap').style.display!=='flex'){
-  let v=new THREE.Vector3(move.x,0,move.y);if(v.length()>1)v.normalize();
-  if(v.lengthSq()>0){let speed=running?6.3:3.6;player.position.x+=v.x*speed*dt;player.position.z+=v.z*speed*dt;player.rotation.y=Math.atan2(v.x,v.z);player.userData.body.rotation.y=0}
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);player.position.z=THREE.MathUtils.clamp(player.position.z,-43,43);
-  worldTime+=dt*.035;if(worldTime>=24){worldTime=0;state.day++}updateHud();updateNear();
- }
- const target=new THREE.Vector3(player.position.x,firstPerson?1.55:1.2,player.position.z);
- if(firstPerson){camera.position.copy(target);camera.position.y+=.15;let dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));camera.lookAt(target.clone().add(dir.multiplyScalar(5)))}
- else{let offset=new THREE.Vector3(0,4.1,-6.8).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(player.position.clone().add(offset),.13);camera.lookAt(player.position.x,1.1,player.position.z)}
- const daylight=Math.max(.22,Math.sin((worldTime/24)*Math.PI*2-Math.PI/2)*.5+.55);scene.background.setRGB(.25*daylight+.08,.45*daylight+.12,.62*daylight+.18);scene.fog.color.copy(scene.background);
- renderer.render(scene,camera);
-}
-function setupControls(){
- const joy=$('#joystick'),stick=$('#stick');let active=false,id=null,rect;
- function setFrom(e){let r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=43,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max}stick.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.y=dy/max}
- joy.addEventListener('pointerdown',e=>{active=true;id=e.pointerId;joy.setPointerCapture(id);setFrom(e)});
- joy.addEventListener('pointermove',e=>{if(active&&e.pointerId===id)setFrom(e)});
- function end(e){if(active&&e.pointerId===id){active=false;move={x:0,y:0};stick.style.transform='translate(0,0)'}}
- joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
- $('#cameraBtn').onclick=()=>{firstPerson=!firstPerson;$('#cameraBtn').textContent=firstPerson?'🎥 سوم‌شخص':'🎥 اول‌شخص';showToast(firstPerson?'نمای اول‌شخص':'نمای سوم‌شخص')};
- $('#interact').onclick=interact;$('#saveBtn').onclick=save;
- $('#runBtn').onpointerdown=()=>running=true;$('#runBtn').onpointerup=()=>running=false;$('#runBtn').onpointerleave=()=>running=false;
- window.addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')interact();if(e.key==='Shift')running=true;if(e.key==='c'||e.key==='C')$('#cameraBtn').click();if(e.key==='w'||e.key==='ArrowUp')move.y=-1;if(e.key==='s'||e.key==='ArrowDown')move.y=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1});
- window.addEventListener('keyup',e=>{if(e.key==='Shift')running=false;if(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))move={x:0,y:0}});
-}
-window.addEventListener('load',()=>{setTimeout(()=>{$('#loading').style.display='none'},900)});
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));
- b.classList.add('selected');gender=b.dataset.gender
-});
-$('#startBtn').onclick=async()=>{
- try{
-  if(screen.orientation && screen.orientation.lock){await screen.orientation.lock('landscape').catch(()=>{});}
-  if(!renderer)init();
-  started=true;$('#start').style.display='none';$('#loading').style.display='none';
-  setupControls();load();showToast('به CITY LIFE خوش آمدی!');
- }catch(err){
-  console.error(err);
-  $('#loading').style.display='none';
-  showToast('خطا در اجرای بازی؛ صفحه را تازه‌سازی کن');
- }
-};
+function interact(){if(!near)return;if(near.id==='computer')computer();else if(near.id==='drinks'||near.id==='snacks')shelf(near.id);else toast(near.id==='home'?'خانه در مرحله بعد فعال می‌شود.':'رستوران در مرحله بعد فعال می‌شود.')}
+function loop(){if(started){const speed=running?7:4;player.x+=move.x*speed/60;player.y+=move.y*speed/60;player.x=Math.max(-40,Math.min(40,player.x));player.y=Math.max(-40,Math.min(40,player.y));time+=1/60*.035;if(time>=24){time=0;day++}nearest();hud()}draw();requestAnimationFrame(loop)}
+// Touch joystick
+const joy=$('#joy'),knob=$('#knob');let pointer=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=39,l=Math.hypot(dx,dy),k=l>max?max/l:1,x=dx*k,y=dy*k;knob.style.transform=`translate(${x}px,${y}px)`;move={x:x/max,y:y/max}}
+joy.addEventListener('pointerdown',e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);joyMove(e)});joy.addEventListener('pointermove',e=>{if(pointer===e.pointerId)joyMove(e)});function joyEnd(e){if(pointer===e.pointerId){pointer=null;move={x:0,y:0};knob.style.transform='translate(0,0)'}}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+$('#run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#run').addEventListener(ev,()=>running=false));
+$('#cam').onclick=()=>{camMode=1-camMode;$('#cam').textContent=camMode?'🎥 اول‌شخص':'🎥 سوم‌شخص';toast(camMode?'نمای اول‌شخص آزمایشی':'نمای سوم‌شخص')};
+$('#save').onclick=save;$('#use').onclick=interact;
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');gender=b.dataset.g});
+function ready(){let n=0;const timer=setInterval(()=>{n+=20;$('#bar').style.width=n+'%';$('#loadtext').textContent=n<100?'در حال آماده‌سازی محیط بازی...':'آماده‌ای! شخصیتت را انتخاب کن.';if(n>=100){clearInterval(timer);$('#start').disabled=false;$('#start').textContent='شروع بازی'}},90)}
+$('#start').onclick=async()=>{try{if(screen.orientation?.lock){try{await screen.orientation.lock('landscape')}catch(e){}}load();started=true;document.body.classList.add('playing');$('#overlay').style.display='none';toast('به CITY LIFE خوش آمدی!')}catch(e){$('#loadtext').textContent='خطا در شروع بازی: '+e.message}};
+ready();requestAnimationFrame(loop);
+})();
 </script>
-</body>
-</html>
+</body></html>
